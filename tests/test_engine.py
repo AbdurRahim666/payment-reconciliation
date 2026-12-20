@@ -112,6 +112,7 @@ def test_new_cod_short_and_failed_payment_found():
 def test_duplicate_without_refund_flagged_and_with_refund_resolved():
     ds = _ds()
     ds.refunds = ds.refunds[ds.refunds.payment_id != "pay_Uxf4X8ERz2S3Cf"]
+    ds.webhook_events = [e for e in ds.webhook_events if e["payment_id"] != "pay_Uxf4X8ERz2S3Cf"]  # and no webhook either
     r = reconcile(ds)
     assert types(r)["DUPLICATE_PAYMENT"] == 5
 
@@ -139,3 +140,37 @@ def test_without_webhook_file_settled_gap_payments_are_labelled_honestly():
     r = reconcile(ds)
     assert types(r)["UNIDENTIFIED_SETTLED_PAYMENT"] == 22
     assert r.tieout["ties"]
+
+
+def test_refund_failure_known_only_from_webhook_is_flagged_immediately():
+    ds = _ds()
+    ds.webhook_events = list(ds.webhook_events) + [dict(
+        type="refund.failed", gateway="razorpay", payment_id="pay_x", order_id="PG100001", amount_p=25000,
+        refund_id="rfnd_live_1", at=pd.Timestamp("2026-12-08T10:00:00+05:30").tz_convert("UTC"))]
+    r = reconcile(ds)
+    row = r.exceptions[r.exceptions.payment_id == "rfnd_live_1"]
+    assert len(row) == 1 and row.iloc[0].issue_type == "REFUND_FAILED"
+
+
+def test_out_of_order_refund_events_use_latest():
+    ds = _ds()
+    base = dict(gateway="razorpay", payment_id="pay_x", order_id="PG100001", amount_p=25000, refund_id="rfnd_live_2")
+    ok = dict(base, type="refund.processed", at=pd.Timestamp("2026-12-08T10:05:00+05:30").tz_convert("UTC"))
+    bad = dict(base, type="refund.failed", at=pd.Timestamp("2026-12-08T10:00:00+05:30").tz_convert("UTC"))
+    ds.webhook_events = list(ds.webhook_events) + [ok, bad]      # newer one arrives first
+    r = reconcile(ds)
+    assert not (r.exceptions.payment_id == "rfnd_live_2").any() or \
+        r.exceptions[r.exceptions.payment_id == "rfnd_live_2"].issue_type.iloc[0] != "REFUND_FAILED"
+
+
+def test_pending_prepaid_order_without_payment_is_not_called_paid():
+    ds = _ds()
+    i = ds.orders[ds.orders.payment_method == "prepaid"].index[0]
+    victim = ds.orders.loc[i, "order_id"]
+    ds.orders.loc[i, "financial_status"] = "pending"
+    ds.payments = ds.payments[ds.payments.order_id != victim]
+    ds.settlements = ds.settlements[~ds.settlements.entity_id.isin(
+        load_dataset(DATA).payments.query("order_id == @victim").payment_id)]
+    ds.webhook_events = [e for e in ds.webhook_events if e["order_id"] != victim]
+    r = reconcile(ds)
+    assert victim not in set(r.exceptions[r.exceptions.issue_type == "PAID_BUT_NO_PAYMENT"].order_id)

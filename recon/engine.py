@@ -107,6 +107,23 @@ def _build_payment_ledger(ds: Dataset) -> pd.DataFrame:
     return pay
 
 
+def _refunds_with_webhooks(ds: Dataset) -> pd.DataFrame:
+    """Refund file + refunds we only know about from verified webhooks (not in the file yet)."""
+    refunds = ds.refunds
+    known = set(refunds.refund_id)
+    state: dict[str, dict] = {}
+    for e in sorted((e for e in ds.webhook_events if e["type"].startswith("refund.")), key=lambda e: e["at"]):
+        if e["refund_id"] in known or not e["refund_id"]:
+            continue
+        state[e["refund_id"]] = dict(          # latest event wins, whatever order they arrived in
+            refund_id=e["refund_id"], gateway=e["gateway"], order_id=e["order_id"], payment_id=e["payment_id"],
+            amount_p=e["amount_p"], status="processed" if e["type"] == "refund.processed" else "failed",
+            created_at=e["at"], source="webhook")
+    if not state:
+        return refunds
+    return pd.concat([refunds, pd.DataFrame(state.values())], ignore_index=True)
+
+
 def _batches(ds: Dataset, as_of: date) -> pd.DataFrame:
     """One row per settlement batch with bank match status."""
     s = ds.settlements
@@ -162,7 +179,7 @@ def reconcile(ds: Dataset, as_of: date | None = None) -> Result:
     # payment -> settlement info
     sp = ds.settlements[ds.settlements.kind == "payment"].drop_duplicates("entity_id").set_index("entity_id")
     settled_batch = sp.settlement_id.to_dict()
-    refunds = ds.refunds
+    refunds = _refunds_with_webhooks(ds)
     order_ids = set(orders.order_id)
     c = _Collector()
 
@@ -207,6 +224,8 @@ def reconcile(ds: Dataset, as_of: date | None = None) -> Result:
         if o.payment_method == "prepaid":
             cs = caps_by_order.get(o.order_id)
             if not cs:
+                if o.financial_status not in ("paid", "partially_refunded", "refunded"):
+                    continue   # pending / abandoned checkout: nothing was ever promised as paid
                 fl = fails_by_order.get(o.order_id)
                 pid = fl[-1].payment_id if fl else ""
                 c.add("PAID_BUT_NO_PAYMENT", o.order_id, pid, T,

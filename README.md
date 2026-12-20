@@ -46,6 +46,7 @@ remittances, 4 failed refunds the store thinks succeeded, a ₹250 short Cashfre
 | Events arrive out of order | State comes from **event timestamps**, not arrival order |
 | Malformed body (valid signature) | `400` |
 | Our DB write fails | non-2xx, so the gateway retries; `2xx` is only sent after commit |
+| A refund fails / a duplicate capture arrives | Flows into the same rules, so it appears as an exception before month-end files |
 | A webhook says "captured" | Recorded, but **never counts as money received**; only settlement + bank do |
 
 Replaying the full emitter file (3,740 requests incl. duplicates, reordering and the forgery) gives exactly 3,619 stored events,
