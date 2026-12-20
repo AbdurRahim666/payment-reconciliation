@@ -1,0 +1,54 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Unit tests
+        run: python -m pytest -q tests
+
+      - name: exceptions.csv in the repo is up to date
+        run: |
+          python -m recon.cli --data data --out /tmp/fresh
+          diff output/exceptions.csv /tmp/fresh/exceptions.csv
+
+      - name: Webhook smoke test (real emitter against a local server)
+        env:
+          WEBHOOK_SECRET: ci-secret
+          DB_PATH: /tmp/ci.db
+          DATA_DIR: data
+        run: |
+          uvicorn recon.app:app --port 8000 --workers 1 &
+          for i in $(seq 1 30); do curl -sf localhost:8000/health && break; sleep 1; done
+          python scripts/smoke_test.py --url http://localhost:8000 --secret ci-secret
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      # Render / Railway / Koyeb can also auto-deploy on push. This step is for hosts with a deploy hook URL.
+      - name: Trigger deploy
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then echo "No DEPLOY_HOOK_URL secret set - skipping (host auto-deploys on push)"; exit 0; fi
+          curl -fsS -X POST "$DEPLOY_HOOK_URL"
+
+      - name: Smoke test the live site
+        if: ${{ vars.LIVE_URL != '' }}
+        run: |
+          sleep 90
+          curl -fsS "${{ vars.LIVE_URL }}/health"

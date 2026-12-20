@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment reconciliation</title>
+<style>
+  :root{--bg:#f6f5f2;--card:#fff;--ink:#1c1b19;--mut:#6b675f;--line:#e4e1da;--ok:#1f7a4d;--bad:#b3261e;--warn:#a15c00;--acc:#2b4acb}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+  header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;padding:20px 28px 8px}
+  h1{font-size:20px;margin:0} .sub{color:var(--mut)}
+  main{padding:8px 28px 40px;max-width:1280px;margin:0 auto}
+  .grid{display:grid;gap:14px} .g4{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+  .lbl{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .big{font-size:24px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums}
+  .eq{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+  .eq b{font-size:17px} .eq span.op{color:var(--mut);font-size:18px}
+  .pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600}
+  .pill.ok{background:#e3f3ea;color:var(--ok)} .pill.bad{background:#fbe6e4;color:var(--bad)}
+  h2{font-size:15px;margin:26px 0 10px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;background:#faf9f6;position:sticky;top:0}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  .p-HIGH{color:var(--bad);font-weight:700} .p-MEDIUM{color:var(--warn);font-weight:600} .p-LOW{color:var(--mut)}
+  code{font:12px ui-monospace,Menlo,monospace;background:#f1efe9;padding:1px 5px;border-radius:4px}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px} select,input,button{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  button{cursor:pointer;background:var(--ink);color:#fff;border-color:var(--ink)} button.sec{background:#fff;color:var(--ink)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 11px;cursor:pointer;font-size:13px}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)} .chip i{font-style:normal;color:var(--mut);margin-left:6px}.chip.on i{color:#cfcbc2}
+  .wf td:first-child{color:var(--mut)} .small{font-size:12px;color:var(--mut)}
+  .scroll{max-height:560px;overflow:auto;border-radius:10px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Payment reconciliation</h1><div class="sub" id="meta">Loading…</div></div>
+  <div class="bar"><a href="/api/exceptions.csv"><button class="sec">Download exceptions.csv</button></a></div>
+</header>
+<main>
+  <div class="grid g4" id="kpis"></div>
+
+  <h2>1 · Did every order get paid? <span id="t1"></span></h2>
+  <div class="card"><div class="eq" id="eq1"></div>
+    <div class="small" style="margin-top:8px">Expected = money orders should bring in. Received = in a bank-confirmed settlement or courier remittance. In transit = not yet due. Exceptions = money that is overdue, short or missing.</div></div>
+
+  <h2>2 · Did every rupee reach the bank? <span id="t2"></span></h2>
+  <div class="card"><table class="wf" id="wf"></table></div>
+
+  <h2>3 · Exceptions</h2>
+  <div class="chips" id="chips"></div>
+  <div class="bar">
+    <select id="prio"><option value="">All priorities</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option></select>
+    <input id="q" placeholder="Search order, payment or text…" size="32">
+    <span class="small" id="count" style="align-self:center"></span>
+  </div>
+  <div class="scroll"><table id="ex"><thead><tr><th>Priority</th><th>Type</th><th>Order</th><th>Payment / batch</th><th class="n">Amount</th><th>Why</th></tr></thead><tbody></tbody></table></div>
+
+  <h2>4 · Live webhooks</h2>
+  <div class="grid g4" id="wh"></div>
+
+  <h2>5 · Load a new month</h2>
+  <div class="card">
+    <div class="small" style="margin-bottom:8px">Drop in the same file names as before (store_orders.csv, razorpay_payments.csv, …). Everything recalculates, no code change.</div>
+    <input type="file" id="files" multiple accept=".csv,.jsonl"> <input id="tok" placeholder="admin token (if set)" type="password">
+    <button id="up">Upload &amp; reconcile</button> <span id="upmsg" class="small"></span>
+  </div>
+</main>
+<script>
+const inr = n => '₹' + Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const $ = s => document.querySelector(s);
+let state = {type:'', prio:'', q:''}, types = [];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(){
+  const s = await (await fetch('/api/summary')).json(); types = s.by_type;
+  $('#meta').textContent = `Period ${s.meta.period_start} → ${s.meta.period_end} · data as of ${s.meta.as_of} · ${s.meta.orders.toLocaleString()} orders`;
+  const o = s.orders, b = s.bank;
+  $('#kpis').innerHTML = [['Should have come in',o.expected],['Received (confirmed)',o.received],['Still on its way',o.in_transit],['Exceptions ('+s.exception_count+' items)',o.exceptions]]
+    .map(([l,v])=>`<div class="card"><div class="lbl">${l}</div><div class="big">${inr(v)}</div></div>`).join('');
+  const pill = ok => `<span class="pill ${ok?'ok':'bad'}">${ok?'ties to the paisa':'does not tie'}</span>`;
+  $('#t1').innerHTML = pill(o.ties); $('#t2').innerHTML = pill(b.ties);
+  $('#eq1').innerHTML = `<b>${inr(o.expected)}</b><span class="op">=</span><b>${inr(o.received)}</b><span class="small">received</span><span class="op">+</span><b>${inr(o.in_transit)}</b><span class="small">in transit</span><span class="op">+</span><b>${inr(o.exceptions)}</b><span class="small">exceptions</span>`;
+  const row = (l,v,neg)=>`<tr><td>${l}</td><td class="n">${neg?'−':''}${inr(Math.abs(v))}</td></tr>`;
+  $('#wf').innerHTML = row('Gross captured by gateways (settled)',b.gross)+row('Gateway fees',b.fees,1)+row('GST on fees',b.gst,1)+row('Refunds deducted',b.refunds,1)+row('Chargebacks deducted',b.disputes,1)
+    +`<tr><td><b>Net the gateways owed us</b></td><td class="n"><b>${inr(b.net_settled)}</b></td></tr>`
+    +row('Reached the bank',b.in_bank)+row('Settlement never reached the bank',b.missing)+row('Credited short',b.short)+row('Not yet due in bank',b.in_transit)
+    +`<tr><td>COD cash: couriers remitted / bank received</td><td class="n">${inr(b.cod_remitted)} / ${inr(b.cod_in_bank)}</td></tr>`;
+  const w = s.webhooks;
+  $('#wh').innerHTML = [['Verified events stored',w.events],['Payments tracked',w.payments],['Refunds tracked',w.refunds],['Rejected (bad signature / malformed)',w.rejected]]
+    .map(([l,v])=>`<div class="card"><div class="lbl">${l}</div><div class="big">${v}</div></div>`).join('');
+  renderChips(); await renderTable();
+}
+function renderChips(){
+  const all = `<span class="chip ${state.type===''?'on':''}" data-t="">All<i>${types.reduce((a,t)=>a+t.count,0)}</i></span>`;
+  $('#chips').innerHTML = all + types.map(t=>`<span class="chip ${state.type===t.issue_type?'on':''}" data-t="${t.issue_type}">${t.issue_type}<i>${t.count} · ${inr(t.amount)}</i></span>`).join('');
+  document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{state.type=c.dataset.t;renderChips();renderTable();});
+}
+async function renderTable(){
+  const p = new URLSearchParams(); if(state.type)p.set('issue_type',state.type); if(state.prio)p.set('priority',state.prio); if(state.q)p.set('q',state.q);
+  const rows = await (await fetch('/api/exceptions?'+p)).json();
+  $('#count').textContent = rows.length + ' shown';
+  $('#ex tbody').innerHTML = rows.map(r=>`<tr><td class="p-${r.priority}">${r.priority}</td><td><code>${esc(r.issue_type)}</code></td><td>${esc(r.order_id)}</td><td>${r.payment_id?`<code>${esc(r.payment_id)}</code>`:''}</td><td class="n">${inr(r.amount)}</td><td>${esc(r.explanation)}</td></tr>`).join('');
+}
+$('#prio').onchange = e=>{state.prio=e.target.value;renderTable();};
+let tm; $('#q').oninput = e=>{clearTimeout(tm);tm=setTimeout(()=>{state.q=e.target.value;renderTable();},250);};
+$('#up').onclick = async ()=>{
+  const fs = $('#files').files; if(!fs.length){$('#upmsg').textContent='Choose files first.';return;}
+  const fd = new FormData(); for(const f of fs) fd.append('files',f);
+  $('#upmsg').textContent='Uploading…';
+  const r = await fetch('/api/upload',{method:'POST',body:fd,headers:$('#tok').value?{'X-Admin-Token':$('#tok').value}:{}});
+  const j = await r.json(); $('#upmsg').textContent = r.ok ? 'Done - '+j.saved.length+' files loaded.' : (j.detail||'Failed');
+  if(r.ok) load();
+};
+load();
+</script>
+</body>
+</html>

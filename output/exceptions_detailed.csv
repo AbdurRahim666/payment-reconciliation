@@ -1,0 +1,52 @@
+issue_type,order_id,payment_id,amount_p,explanation,impact,amount,priority
+SETTLEMENT_NOT_IN_BANK,,setl_t7rhN3EfRde7,7972043,"Razorpay settlement setl_t7rhN3EfRde7 (₹79,720.43, UTR UTR231010945975, 2026-11-13) never reached the bank statement.",shortfall,79720.43,HIGH
+COD_NOT_REMITTED,PG101225,,254830,"COD order PG101225 (₹2,548.30) was delivered on 2026-11-12 but the courier has sent no cash after 27 days (limit is 10).",shortfall,2548.3,MEDIUM
+DUPLICATE_PAYMENT,PG102291,8607803914,242730,"Customer was charged twice for PG102291 - 8607803914 (₹2,427.30) is an extra successful payment and has not been refunded.",liability,2427.3,MEDIUM
+DUPLICATE_PAYMENT,PG103813,pay_GGr4yY3pfPseKX,191760,"Customer was charged twice for PG103813 - pay_GGr4yY3pfPseKX (₹1,917.60) is an extra successful payment and has not been refunded.",liability,1917.6,MEDIUM
+CHARGEBACK_OPEN,,disp_6STEu3KH9q,179775,"Customer dispute disp_6STEu3KH9q (fraudulent) on pay_67qA7pGveUThnS is open; ₹1,797.75 was deducted from Razorpay settlement.",loss,1797.75,MEDIUM
+COD_NOT_REMITTED,PG103598,,159800,"COD order PG103598 (₹1,598.00) was delivered on 2026-11-13 but the courier has sent no cash after 26 days (limit is 10).",shortfall,1598.0,MEDIUM
+COD_NOT_REMITTED,PG100388,,149900,"COD order PG100388 (₹1,499.00) was delivered on 2026-11-11 but the courier has sent no cash after 28 days (limit is 10).",shortfall,1499.0,MEDIUM
+PAID_BUT_NO_PAYMENT,PG102851,pay_zrLaKBXvZ3xZxY,127840,"Store marks order PG102851 as paid (₹1,278.40) but razorpay shows no successful payment for it - only failed attempts.",shortfall,1278.4,MEDIUM
+PAYMENT_NOT_SETTLED,PG101424,pay_kSghNrLCKVs4S6,119900,"pay_kSghNrLCKVs4S6 (₹1,199.00) was captured on 2026-11-09 but has not appeared in any razorpay settlement.",shortfall,1199.0,MEDIUM
+DUPLICATE_PAYMENT,PG101955,3800960584,119850,"Customer was charged twice for PG101955 - 3800960584 (₹1,198.50) is an extra successful payment and has not been refunded.",liability,1198.5,MEDIUM
+PAID_BUT_NO_PAYMENT,PG100439,pay_vBDpL3y2PGnYDg,119850,"Store marks order PG100439 as paid (₹1,198.50) but razorpay shows no successful payment for it - only failed attempts.",shortfall,1198.5,MEDIUM
+REFUND_FAILED,PG104189,rfnd_sfGP2HF2pVsJ,119850,"Refund rfnd_sfGP2HF2pVsJ of ₹1,198.50 failed at cashfree, but the store shows PG104189 as refunded - the customer has not been repaid.",liability,1198.5,MEDIUM
+CHARGEBACK_LOST,,disp_XM2TMgwWuD,112425,"Customer dispute disp_XM2TMgwWuD (fraudulent) on pay_VGhdw7YVcG5SGG is lost; ₹1,124.25 was deducted from Razorpay settlement.",loss,1124.25,MEDIUM
+PAYMENT_NOT_SETTLED,PG104827,7100124334,109800,"7100124334 (₹1,098.00) was captured on 2026-11-27 but has not appeared in any cashfree settlement.",shortfall,1098.0,MEDIUM
+UNKNOWN_ORDER_PAYMENT,PG953665,pay_5bvnNByBysqCRi,109800,"pay_5bvnNByBysqCRi captured ₹1,098.00 for order 'PG953665' which does not exist in the store - money received with no order.",liability,1098.0,MEDIUM
+PAYMENT_NOT_SETTLED,PG100231,3889041823,101745,"3889041823 (₹1,017.45) was captured on 2026-11-09 but has not appeared in any cashfree settlement.",shortfall,1017.45,MEDIUM
+PAYMENT_NOT_SETTLED,PG100579,pay_hwnQYMeXcZJwxB,95840,pay_hwnQYMeXcZJwxB (₹958.40) was captured on 2026-11-25 but has not appeared in any razorpay settlement.,shortfall,958.4,MEDIUM
+COD_NOT_REMITTED,PG102702,,95840,COD order PG102702 (₹958.40) was delivered on 2026-11-20 but the courier has sent no cash after 19 days (limit is 10).,shortfall,958.4,MEDIUM
+PAYMENT_NOT_SETTLED,PG103482,pay_ieYje6XD4pm9Cu,89800,pay_ieYje6XD4pm9Cu (₹898.00) was captured on 2026-11-27 but has not appeared in any razorpay settlement.,shortfall,898.0,MEDIUM
+COD_NOT_REMITTED,PG104374,,87840,COD order PG104374 (₹878.40) was delivered on 2026-11-17 but the courier has sent no cash after 22 days (limit is 10).,shortfall,878.4,MEDIUM
+PAID_BUT_NO_PAYMENT,PG101724,7433112483,80910,Store marks order PG101724 as paid (₹809.10) but cashfree shows no successful payment for it - only failed attempts.,shortfall,809.1,MEDIUM
+PAYMENT_NOT_SETTLED,PG104059,pay_2N2bhMrvtEzbr5,79900,pay_2N2bhMrvtEzbr5 (₹799.00) was captured on 2026-11-02 but has not appeared in any razorpay settlement.,shortfall,799.0,MEDIUM
+COD_NOT_REMITTED,PG104273,,67830,COD order PG104273 (₹678.30) was delivered on 2026-11-03 but the courier has sent no cash after 36 days (limit is 10).,shortfall,678.3,MEDIUM
+COD_NOT_REMITTED,PG104138,,55920,COD order PG104138 (₹559.20) was delivered on 2026-11-21 but the courier has sent no cash after 18 days (limit is 10).,shortfall,559.2,MEDIUM
+PAYMENT_NOT_SETTLED,PG101879,9131261832,54900,9131261832 (₹549.00) was captured on 2026-11-21 but has not appeared in any cashfree settlement.,shortfall,549.0,MEDIUM
+COD_NOT_REMITTED,PG104322,,52820,COD order PG104322 (₹528.20) was delivered on 2026-11-14 but the courier has sent no cash after 25 days (limit is 10).,shortfall,528.2,MEDIUM
+COD_NOT_REMITTED,PG100100,,49800,COD order PG100100 (₹498.00) was delivered on 2026-11-10 but the courier has sent no cash after 29 days (limit is 10).,shortfall,498.0,MEDIUM
+PAID_BUT_NO_PAYMENT,PG102554,pay_kTaVQ2q4ST72Jm,46075,Store marks order PG102554 as paid (₹460.75) but razorpay shows no successful payment for it - only failed attempts.,shortfall,460.75,MEDIUM
+COD_NOT_REMITTED,PG102113,,38575,COD order PG102113 (₹385.75) was delivered on 2026-11-22 but the courier has sent no cash after 17 days (limit is 10).,shortfall,385.75,MEDIUM
+PAID_BUT_NO_PAYMENT,PG104737,pay_8XvNpB8CR2Tsy2,36310,Store marks order PG104737 as paid (₹363.10) but razorpay shows no successful payment for it - only failed attempts.,shortfall,363.1,MEDIUM
+SETTLEMENT_SHORT_CREDIT,,84124710,25000,"Cashfree settlement 84124710 should have paid ₹23,633.04 but the bank received ₹23,383.04 - short by ₹250.00.",shortfall,250.0,MEDIUM
+PAYMENT_AMOUNT_MISMATCH,PG102267,pay_stp83vjUb24swy,20000,Order PG102267 is worth ₹998.00 but the gateway captured only ₹798.00 - short by ₹200.00.,shortfall,200.0,MEDIUM
+PAYMENT_AMOUNT_MISMATCH,PG100578,pay_wQ75QqRqp3UPEB,20000,Order PG100578 is worth ₹718.20 but the gateway captured only ₹518.20 - short by ₹200.00.,shortfall,200.0,MEDIUM
+PAYMENT_AMOUNT_MISMATCH,PG104207,pay_9cLuWvzasfAPLe,15000,Order PG104207 is worth ₹328.20 but the gateway captured only ₹178.20 - short by ₹150.00.,shortfall,150.0,MEDIUM
+COD_SHORT_REMITTANCE,PG101333,642491485961,15000,"Bluedart collected ₹1,348.50 on AWB 642491485961 but remitted only ₹1,198.50 - short by ₹150.00.",shortfall,150.0,MEDIUM
+COD_SHORT_REMITTANCE,PG103199,832420095410,10000,Bluedart collected ₹799.00 on AWB 832420095410 but remitted only ₹699.00 - short by ₹100.00.,shortfall,100.0,MEDIUM
+COD_SHORT_REMITTANCE,PG102367,027679918244,10000,Bluedart collected ₹549.00 on AWB 027679918244 but remitted only ₹449.00 - short by ₹100.00.,shortfall,100.0,MEDIUM
+COD_SHORT_REMITTANCE,PG103552,629772916169,10000,Delhivery collected ₹798.00 on AWB 629772916169 but remitted only ₹698.00 - short by ₹100.00.,shortfall,100.0,MEDIUM
+COD_SHORT_REMITTANCE,PG104372,716892321711,10000,Delhivery collected ₹899.00 on AWB 716892321711 but remitted only ₹799.00 - short by ₹100.00.,shortfall,100.0,MEDIUM
+PAYMENT_AMOUNT_MISMATCH,PG100899,pay_XgMy97iRqejNAv,5000,"Order PG100899 is worth ₹1,144.95 but the gateway captured only ₹1,094.95 - short by ₹50.00.",shortfall,50.0,MEDIUM
+PAYMENT_AMOUNT_MISMATCH,PG104690,4956225650,5000,Order PG104690 is worth ₹748.50 but the gateway captured only ₹698.50 - short by ₹50.00.,shortfall,50.0,MEDIUM
+UNKNOWN_ORDER_PAYMENT,PG940139,pay_NTQaxis3kcnGTm,89900,pay_NTQaxis3kcnGTm captured ₹899.00 for order 'PG940139' which does not exist in the store - money received with no order.,liability,899.0,LOW
+DUPLICATE_PAYMENT,PG100986,6205587187,71920,Customer was charged twice for PG100986 - 6205587187 (₹719.20) is an extra successful payment and has not been refunded.,liability,719.2,LOW
+UNKNOWN_ORDER_PAYMENT,PG986829,pay_Lr9HXVJYqVwKiR,64900,pay_Lr9HXVJYqVwKiR captured ₹649.00 for order 'PG986829' which does not exist in the store - money received with no order.,liability,649.0,LOW
+UNKNOWN_ORDER_PAYMENT,PG941819,pay_RMwLqHeGLRyMDq,64900,pay_RMwLqHeGLRyMDq captured ₹649.00 for order 'PG941819' which does not exist in the store - money received with no order.,liability,649.0,LOW
+REFUND_FAILED,PG102478,rfnd_fECDNc6adAdP,54900,"Refund rfnd_fECDNc6adAdP of ₹549.00 failed at razorpay, but the store shows PG102478 as refunded - the customer has not been repaid.",liability,549.0,LOW
+UNKNOWN_ORDER_PAYMENT,PG950081,pay_KsHhkpVJ2cyANK,49900,pay_KsHhkpVJ2cyANK captured ₹499.00 for order 'PG950081' which does not exist in the store - money received with no order.,liability,499.0,LOW
+UNKNOWN_ORDER_PAYMENT,PG914441,pay_CXph9AFMvSvTKw,49900,pay_CXph9AFMvSvTKw captured ₹499.00 for order 'PG914441' which does not exist in the store - money received with no order.,liability,499.0,LOW
+CHARGEBACK_LOST,,disp_EFUpbNwich,49900,Customer dispute disp_EFUpbNwich (credit not processed) on pay_vGJfgEJehwGWat is lost; ₹499.00 was deducted from Razorpay settlement.,loss,499.0,LOW
+REFUND_FAILED,PG104172,rfnd_mwzgrjmE2YpT,49800,"Refund rfnd_mwzgrjmE2YpT of ₹498.00 failed at razorpay, but the store shows PG104172 as refunded - the customer has not been repaid.",liability,498.0,LOW
+REFUND_FAILED,PG101554,rfnd_uXdzDbns9XWt,44820,"Refund rfnd_uXdzDbns9XWt of ₹448.20 failed at razorpay, but the store shows PG101554 as refunded - the customer has not been repaid.",liability,448.2,LOW

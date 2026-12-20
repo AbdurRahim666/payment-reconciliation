@@ -1,0 +1,5 @@
+issue_type,order_id,payment_id,amount,explanation
+DUPLICATE_PAYMENT_REFUNDED,PG100140,pay_Uxf4X8ERz2S3Cf,639.2,Customer was charged twice for PG100140; the extra ₹639.20 (pay_Uxf4X8ERz2S3Cf) has already been refunded.
+DUPLICATE_PAYMENT_REFUNDED,PG101358,pay_WBUsYbjdrcqCCF,460.75,Customer was charged twice for PG101358; the extra ₹460.75 (pay_WBUsYbjdrcqCCF) has already been refunded.
+DUPLICATE_PAYMENT_REFUNDED,PG103869,pay_SsdZwZUdzEJ6u5,423.25,Customer was charged twice for PG103869; the extra ₹423.25 (pay_SsdZwZUdzEJ6u5) has already been refunded.
+DUPLICATE_PAYMENT_REFUNDED,PG104092,pay_6y7nz8N5RQR7Xd,719.1,Customer was charged twice for PG104092; the extra ₹719.10 (pay_6y7nz8N5RQR7Xd) has already been refunded.
